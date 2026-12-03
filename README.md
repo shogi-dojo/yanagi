@@ -4,6 +4,11 @@ Deterministic Japanese → Ukrainian transliteration and policy enforcement gem.
 
 柳 (*yanagi* = willow / верба) — a symbol of Ukraine and a tree equally at home in Japanese poetry.
 
+**Try it online:** the checker runs on the web at <https://jibiki.japan-dojo.com/yanagi>,
+part of the [Jibiki](https://jibiki.japan-dojo.com/) Japanese–Ukrainian dictionary,
+which uses Yanagi for its transliteration. Paste Ukrainian text there to check it
+without installing the gem.
+
 ## Features
 - **Zero runtime dependencies** — standard library only (`yaml`, `json`, `set`, `unicode_normalize`).
 - **Mode A (Generation)**: Deterministic kana and romaji to Ukrainian Cyrillic rendering.
