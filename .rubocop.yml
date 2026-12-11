@@ -11,6 +11,7 @@ AllCops:
   Exclude:
     - "vendor/**/*"
     - "pkg/**/*"
+    - "lib/yanagi/policy_data.rb" # generated
 
 Style/Documentation:
   Enabled: false

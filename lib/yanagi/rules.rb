@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
+require "date"
 require "yaml"
+require_relative "policy_data"
 
 module Yanagi
   module Rules
@@ -8,7 +10,7 @@ module Yanagi
 
     @mutex = Mutex.new
 
-    # Policy rules ship with the gem. Corpus-derived data (the lexicon and the
+    # Policy rules ship with the gem, compiled into PolicyData from data/*.yml. Corpus-derived data (the lexicon and the
     # native-Ukrainian allowlist) is generated from a specific translation
     # project and is NOT distributed: point YANAGI_DATA_DIR at a directory
     # holding those files, or build them with `yanagi lexicon build`.
@@ -38,15 +40,15 @@ module Yanagi
     end
 
     def self.mora_map
-      @mora_map ||= load_yaml("mora.yml")
+      @mora_map ||= deep_freeze(PolicyData::MORA)
     end
 
     def self.combinatorial
-      @combinatorial ||= load_yaml("combinatorial.yml")
+      @combinatorial ||= deep_freeze(PolicyData::COMBINATORIAL)
     end
 
     def self.exonyms
-      @exonyms ||= load_yaml("exonyms.yml")
+      @exonyms ||= deep_freeze(PolicyData::EXONYMS)
     end
 
     def self.lexicon
@@ -58,7 +60,7 @@ module Yanagi
     end
 
     def self.exceptions
-      @exceptions ||= load_yaml("exceptions.yml")
+      @exceptions ||= deep_freeze(PolicyData::EXCEPTIONS)
     end
 
     def self.reload!
