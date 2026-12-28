@@ -73,17 +73,18 @@ module Yanagi
       lines = text.lines
 
       lines.each_with_index do |line_text, line_idx|
-        line_text.scan(/(?<![\w\p{Cyrillic}])([\p{Cyrillic}'’\`-]+)(?![\w\p{Cyrillic}])/) do
+        line_text.scan(/(?<![\w\p{Cyrillic}])([\p{Cyrillic}'’`-]+)(?![\w\p{Cyrillic}])/) do
           match_data = Regexp.last_match
           raw_tok = match_data[1]
           col = match_data.begin(0) + 1
 
-          clean = raw_tok.downcase.gsub(/^[-'\`"]+|[-'\`"]+$/, "")
+          clean = raw_tok.downcase.gsub(/^[-'`"]+|[-'`"]+$/, "")
           next if clean.length < 2
 
           # 1. Skip if allowlisted native Ukrainian word
           next if allow.include?(clean)
-          stem, _ = Lexicon.strip_inflection(clean)
+
+          stem, = Lexicon.strip_inflection(clean)
           next if stem.length >= 3 && allow.include?(stem)
 
           # 2. Tier 1 Check (AUTOFIX-eligible)
@@ -140,6 +141,7 @@ module Yanagi
         if File.directory?(p)
           Dir.glob(File.join(p, "**", "*.{org,md,txt}")).each do |f|
             next if f.include?("glossary.org") || f.include?("transliteration.md")
+
             content = File.read(f, encoding: "UTF-8")
             all_findings.concat(scan_text(content, file_path: f, tier2: tier2, tier3: tier3))
           end
@@ -160,6 +162,7 @@ module Yanagi
       by_file = {}
       data.each do |f|
         next unless f[:approved] == true && f[:canonical] && !f[:canonical].empty? && f[:file]
+
         by_file[f[:file]] ||= []
         by_file[f[:file]] << f
       end
@@ -168,6 +171,7 @@ module Yanagi
 
       by_file.each do |file_path, file_findings|
         next unless File.exist?(file_path)
+
         content = File.read(file_path, encoding: "UTF-8")
 
         file_findings.sort_by { |f| [-f[:line].to_i, -f[:col].to_i] }.each do |f|
@@ -213,26 +217,26 @@ module Yanagi
           # and place names in the glossary carry their own transliteration.
           next if lex_match && lex_match[:entry] && lex_match[:entry][:origin].to_s == "zh"
 
-          if lex_match && lex_match[:stem].length >= Lexicon::MIN_STEM_LENGTH
-            canonical_word = if raw_tok == raw_tok.capitalize
-                               candidate.capitalize
-                             elsif raw_tok == raw_tok.upcase
-                               candidate.upcase
-                             else
-                               candidate
-                             end
+          next unless lex_match && lex_match[:stem].length >= Lexicon::MIN_STEM_LENGTH
 
-            return Finding.new(
-              file: file_path,
-              line: line,
-              col: col,
-              token: raw_tok,
-              tier: 1,
-              message: "Forbidden transliteration '#{forb}' for '#{canonical_cyr}' matching lexicon '#{lex_match[:key]}'",
-              canonical: canonical_word,
-              approved: true
-            )
-          end
+          canonical_word = if raw_tok == raw_tok.capitalize
+                             candidate.capitalize
+                           elsif raw_tok == raw_tok.upcase
+                             candidate.upcase
+                           else
+                             candidate
+                           end
+
+          return Finding.new(
+            file: file_path,
+            line: line,
+            col: col,
+            token: raw_tok,
+            tier: 1,
+            message: "Forbidden transliteration '#{forb}' for '#{canonical_cyr}' matching lexicon '#{lex_match[:key]}'",
+            canonical: canonical_word,
+            approved: true
+          )
         end
       end
 
@@ -273,8 +277,8 @@ module Yanagi
 
         files.each do |f|
           content = File.read(f, encoding: "UTF-8")
-          content.scan(/[\p{Cyrillic}'’\`-]+/) do |tok|
-            clean = tok.downcase.gsub(/^[-'\`"]+|[-'\`"]+$/, "")
+          content.scan(/[\p{Cyrillic}'’`-]+/) do |tok|
+            clean = tok.downcase.gsub(/^[-'`"]+|[-'`"]+$/, "")
             next if clean.length < 2
 
             # Do not allowlist Tier-1 forbidden forms or explicit Polivanov markers

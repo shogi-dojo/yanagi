@@ -98,7 +98,7 @@ module Yanagi
       return if suggestion == token
 
       Finding.new(start: start, stop: start + token.length, token: token, suggestion: suggestion,
-                  kind: kind, confidence: CONFIDENCE.fetch(kind), source: source)
+        kind: kind, confidence: CONFIDENCE.fetch(kind), source: source)
     end
 
     def override(token, forms)

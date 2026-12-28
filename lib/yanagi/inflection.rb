@@ -20,8 +20,8 @@ module Yanagi
       "ськ" => %w[ими ого ому ий им ім их ої ій ою а е і у]
     }.freeze
     DERIVED_ENDINGS = DERIVED.flat_map { |suffix, tails| [suffix, *tails.map { |tail| suffix + tail }] }
-                             .reject { |ending| ending == "ськ" }
-                             .sort_by { |ending| -ending.length }.freeze
+      .reject { |ending| ending == "ськ" }
+      .sort_by { |ending| -ending.length }.freeze
     DERIVED_THEME_LETTERS = %w[а я].freeze
 
     # The shortest stem worth looking up.

@@ -18,6 +18,7 @@ Gem::Specification.new do |spec|
   spec.metadata["source_code_uri"] = "https://github.com/shogi-dojo/yanagi/tree/main"
   spec.metadata["bug_tracker_uri"] = "https://github.com/shogi-dojo/yanagi/issues"
   spec.metadata["changelog_uri"] = "https://github.com/shogi-dojo/yanagi/blob/main/CHANGELOG.md"
+  spec.metadata["rubygems_mfa_required"] = "true"
 
   spec.files = Dir.chdir(__dir__) do
     # Corpus-derived data (lexicon, native-Ukrainian allowlist) is generated
