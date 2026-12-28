@@ -1,0 +1,20 @@
+# What reek found when spin-lint was added. Written by spin-lint --todo: fix and remove, don't add.
+detectors:
+  BooleanParameter:
+    exclude:
+    - Yanagi#self.audit
+    - Yanagi::Audit#self.scan
+    - Yanagi::Audit#self.scan_text
+  NestedIterators:
+    exclude:
+    - Yanagi::Checker#dictionary_hits
+    - Yanagi::DocSync#diff
+    - Yanagi::Kana#self.build_table
+  UncommunicativeMethodName:
+    exclude:
+    - Yanagi::Audit#self.check_tier1
+  UncommunicativeParameterName:
+    exclude:
+    - Yanagi#self.audit
+    - Yanagi::Audit#self.scan
+    - Yanagi::Audit#self.scan_text
