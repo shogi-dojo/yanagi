@@ -35,6 +35,7 @@ module Yanagi
 
       res.join
     end
+
     def self.matches?(reading, romaji)
       expected = call(reading)
       return true if romaji == expected

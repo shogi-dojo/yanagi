@@ -22,8 +22,8 @@ module Yanagi
     # Terms of non-Japanese origin (Chinese works, place names) are transliterated
     # by their own language's conventions, so Japanese mora rules must not apply.
     # Detected from the glossary note column, which states the provenance.
-    NON_JP_NOTE_MARKERS = [
-      "Китай", "китайськ", "конфуціанськ", "Даоськ", "даоськ", "Янцзи"
+    NON_JP_NOTE_MARKERS = %w[
+      Китай китайськ конфуціанськ Даоськ даоськ Янцзи
     ].freeze
 
     def self.detect_origin(note)
@@ -39,6 +39,7 @@ module Yanagi
 
       content.each_line do |line|
         next unless line.start_with?("|")
+
         parts = line.split("|").map(&:strip).reject(&:empty?)
         next if parts.empty? || parts[0].start_with?("-") || parts[0] =~ /Японське/i
 
@@ -56,8 +57,8 @@ module Yanagi
           reading = nil
         end
 
-        uk_clean = col1.gsub(/^[«"'\`]|["'\`»]$/, "").strip
-        key = kanji.gsub(/^[«"'\`]|["'\`»]$/, "").strip
+        uk_clean = col1.gsub(/^[«"'`]|["'`»]$/, "").strip
+        key = kanji.gsub(/^[«"'`]|["'`»]$/, "").strip
         next if key.empty?
 
         cyr = reading || uk_clean
@@ -107,7 +108,7 @@ module Yanagi
           end
         end
 
-        key = (kanji && !kanji.empty?) ? kanji : cyrillic
+        key = kanji && !kanji.empty? ? kanji : cyrillic
         new_lexicon[key] = {
           "kanji" => kanji,
           "reading" => reading,
@@ -117,9 +118,7 @@ module Yanagi
         }
       end
 
-      unless errors.empty?
-        raise Error, "Cannot merge proposals:\n- #{errors.join("\n- ")}"
-      end
+      raise Error, "Cannot merge proposals:\n- #{errors.join("\n- ")}" unless errors.empty?
 
       out_file = out_path || Rules.path_for("lexicon.yml")
       File.write(out_file, YAML.dump(new_lexicon))
@@ -129,7 +128,7 @@ module Yanagi
     end
 
     def self.strip_inflection(token)
-      w = token.downcase.gsub(/^[«"'\`\(\[\{]|["'\`\)\]\}\.,;:!?—–]+$/, "")
+      w = token.downcase.gsub(/^[«"'`(\[{]|["'`)\]}.,;:!?—–]+$/, "")
       return [w, ""] if w.length <= MIN_STEM_LENGTH
 
       UKRAINIAN_SUFFIXES.each do |suffix|
@@ -159,10 +158,10 @@ module Yanagi
 
           # Also index individual words of multi-word phrases (e.g. 'хонінбо', 'шюсай')
           words = cyr.split(/[\s-]+/).map(&:strip).reject(&:empty?)
-          if words.length > 1
-            words.each do |w|
-              idx[w] ||= { key: k.to_s, entry: entry, stem: w, suffix: "", exact: true } if w.length >= MIN_STEM_LENGTH
-            end
+          next unless words.length > 1
+
+          words.each do |w|
+            idx[w] ||= { key: k.to_s, entry: entry, stem: w, suffix: "", exact: true } if w.length >= MIN_STEM_LENGTH
           end
         end
         idx
@@ -178,7 +177,7 @@ module Yanagi
 
           words = cyr.split(/[\s-]+/).map(&:strip).reject(&:empty?)
           words.each do |w|
-            stem, _ = strip_inflection(w)
+            stem, = strip_inflection(w)
             idx[stem] ||= { key: k.to_s, entry: entry, stem: stem } if stem.length >= MIN_STEM_LENGTH
             idx[w] ||= { key: k.to_s, entry: entry, stem: w } if w.length >= MIN_STEM_LENGTH
           end
@@ -188,7 +187,7 @@ module Yanagi
     end
 
     def self.find_by_stem(token)
-      clean = token.downcase.gsub(/^[«"'\`\(\[\{]|["'\`\)\]\}\.,;:!?—–]+$/, "")
+      clean = token.downcase.gsub(/^[«"'`(\[{]|["'`)\]}.,;:!?—–]+$/, "")
       return exact_index[clean] if exact_index.key?(clean)
 
       stem, suffix = strip_inflection(clean)

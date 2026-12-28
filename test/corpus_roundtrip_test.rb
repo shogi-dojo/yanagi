@@ -38,14 +38,14 @@ class CorpusRoundtripTest < Minitest::Test
       checked += 1
       next if KNOWN_JISHO_DISCREPANCIES.include?(filename)
 
-      unless Yanagi.romaji_matches?(primary_reading, expected_romaji)
-        failures << {
-          file: filename,
-          reading: primary_reading,
-          expected: expected_romaji,
-          actual: Yanagi.romaji(primary_reading)
-        }
-      end
+      next if Yanagi.romaji_matches?(primary_reading, expected_romaji)
+
+      failures << {
+        file: filename,
+        reading: primary_reading,
+        expected: expected_romaji,
+        actual: Yanagi.romaji(primary_reading)
+      }
     end
 
     assert checked >= 1400, "Expected at least 1400 entries with a reading and romaji, checked #{checked}"

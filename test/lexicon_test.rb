@@ -38,7 +38,7 @@ class LexiconTest < Minitest::Test
         term: "テスト",
         kanji: "テスト",
         reading: "てすと",
-        cyrillic: "тесуто", # Note: 'て' -> 'те', 'す' -> 'су', 'と' -> 'то'
+        cyrillic: "тесуто", # NOTE: 'て' -> 'те', 'す' -> 'су', 'と' -> 'то'
         status: "accepted"
       }
     ]

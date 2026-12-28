@@ -51,22 +51,22 @@ module Yanagi
           end
 
           # Check forbidden variants
-          if entry[:forbidden_items].any?
-            # At least one forbidden form or base prefix in doc should match rule's forbidden
-            matched_forb = entry[:forbidden_items].any? do |df|
-              expected_forb.any? { |rf| rf == df || rf.start_with?(df) }
-            end || (entry[:base_forbidden] && expected_forb.any? { |rf| rf.start_with?(entry[:base_forbidden]) })
+          next unless entry[:forbidden_items].any?
 
-            unless matched_forb
-              differences << {
-                kind: :forbidden_mismatch,
-                section: 1,
-                kana: kana,
-                doc_forbidden: entry[:forbidden_items].join(", "),
-                rules_forbidden: expected_forb
-              }
-            end
-          end
+          # At least one forbidden form or base prefix in doc should match rule's forbidden
+          matched_forb = entry[:forbidden_items].any? do |df|
+            expected_forb.any? { |rf| rf == df || rf.start_with?(df) }
+          end || (entry[:base_forbidden] && expected_forb.any? { |rf| rf.start_with?(entry[:base_forbidden]) })
+
+          next if matched_forb
+
+          differences << {
+            kind: :forbidden_mismatch,
+            section: 1,
+            kana: kana,
+            doc_forbidden: entry[:forbidden_items].join(", "),
+            rules_forbidden: expected_forb
+          }
         end
       end
 
@@ -78,15 +78,15 @@ module Yanagi
           next unless expected_cyr
 
           doc_cyr = entry[:cyrillics][idx] || entry[:cyrillics].first
-          if doc_cyr && doc_cyr != expected_cyr
-            differences << {
-              kind: :mora_mismatch,
-              section: 2,
-              kana: kana,
-              doc: doc_cyr,
-              rules: expected_cyr
-            }
-          end
+          next unless doc_cyr && doc_cyr != expected_cyr
+
+          differences << {
+            kind: :mora_mismatch,
+            section: 2,
+            kana: kana,
+            doc: doc_cyr,
+            rules: expected_cyr
+          }
         end
       end
 
@@ -100,7 +100,7 @@ module Yanagi
     private
 
     def clean_markdown_markup(str)
-      str.to_s.gsub(/\*\*/, "").gsub(/__/, "").gsub(/`/, "").strip
+      str.to_s.gsub("**", "").gsub("__", "").delete("`").strip
     end
 
     def parse_section_1_table(content)
@@ -108,15 +108,16 @@ module Yanagi
       in_sec_1 = false
 
       content.each_line do |line|
-        if line =~ /^##\s+1\.\s+/
+        if /^##\s+1\.\s+/.match?(line)
           in_sec_1 = true
           next
-        elsif line =~ /^##\s+2\.\s+/
+        elsif /^##\s+2\.\s+/.match?(line)
           break
         end
 
         next unless in_sec_1
         next unless line.start_with?("|")
+
         parts = line.split("|").map(&:strip).reject(&:empty?)
         next if parts.empty? || parts[0].start_with?("-") || parts[0] =~ /Японська/i
 
@@ -133,13 +134,13 @@ module Yanagi
         base_forb = clean_forb.split(/[\s(]/).first
 
         cyr_items = if clean_cyr =~ /\((.+?)\)/
-                      $1.split(",").flat_map { |s| s.split("/") }.map(&:strip).reject(&:empty?)
+                      ::Regexp.last_match(1).split(",").flat_map { |s| s.split("/") }.map(&:strip).reject(&:empty?)
                     else
                       [base_cyr]
                     end
 
         forb_items = if clean_forb =~ /\((.+?)\)/
-                       $1.split(",").flat_map { |s| s.split("/") }.map(&:strip).reject(&:empty?)
+                       ::Regexp.last_match(1).split(",").flat_map { |s| s.split("/") }.map(&:strip).reject(&:empty?)
                      else
                        clean_forb.split(",").flat_map { |s| s.split("/") }.map(&:strip).reject(&:empty?)
                      end
@@ -161,23 +162,24 @@ module Yanagi
       in_sec_2 = false
 
       content.each_line do |line|
-        if line =~ /^##\s+2\.\s+/
+        if /^##\s+2\.\s+/.match?(line)
           in_sec_2 = true
           next
-        elsif line =~ /^##\s+3\.\s+/
+        elsif /^##\s+3\.\s+/.match?(line)
           break
         end
 
         next unless in_sec_2
-        if line =~ /^\s*-\s+(.+?)\s*→\s*(.+?)(?:\(|$)/
-          left = $1.strip
-          right = $2.strip
 
-          kanas = extract_kanas(left)
-          cyrillics = clean_markdown_markup(right).split(/[\s\/]+/).map(&:strip).reject(&:empty?)
+        next unless line =~ /^\s*-\s+(.+?)\s*→\s*(.+?)(?:\(|$)/
 
-          entries << { kanas: kanas, cyrillics: cyrillics }
-        end
+        left = ::Regexp.last_match(1).strip
+        right = ::Regexp.last_match(2).strip
+
+        kanas = extract_kanas(left)
+        cyrillics = clean_markdown_markup(right).split(%r{[\s/]+}).map(&:strip).reject(&:empty?)
+
+        entries << { kanas: kanas, cyrillics: cyrillics }
       end
 
       entries

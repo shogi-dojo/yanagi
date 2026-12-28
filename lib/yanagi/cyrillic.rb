@@ -151,11 +151,9 @@ module Yanagi
 
           # Long vowel collapse rules:
           # - う after O-column or U-column collapses
-          if kana == "う" && prev_mora && prev_mora.syllable?
-            if O_COLUMN.include?(prev_mora.kana) || U_COLUMN.include?(prev_mora.kana)
-              rendered_segments << { mora: mora, text: "", kind: :collapsed_long_vowel }
-              next
-            end
+          if kana == "う" && prev_mora && prev_mora.syllable? && (O_COLUMN.include?(prev_mora.kana) || U_COLUMN.include?(prev_mora.kana))
+            rendered_segments << { mora: mora, text: "", kind: :collapsed_long_vowel }
+            next
           end
 
           # - お after O-column collapses (e.g. おおたけ -> Отаке)
@@ -182,11 +180,9 @@ module Yanagi
           #   い after U-column -> 'і' (e.g. かるいざわ -> каруідзава, ぬいもん -> нуімон)
           #   い after O-column -> 'і' (e.g. ごい -> ґоі, どい -> доі)
           #   い after I-column -> 'і' (e.g. きいん -> кіін, いいだ -> ііда, りいち -> ріічі)
-          if kana == "い" && prev_mora && prev_mora.syllable?
-            if E_COLUMN.include?(prev_mora.kana) || A_COLUMN.include?(prev_mora.kana)
-              rendered_segments << { mora: mora, text: "й", kind: :syllable }
-              next
-            end
+          if kana == "い" && prev_mora && prev_mora.syllable? && (E_COLUMN.include?(prev_mora.kana) || A_COLUMN.include?(prev_mora.kana))
+            rendered_segments << { mora: mora, text: "й", kind: :syllable }
+            next
           end
 
           rendered_segments << { mora: mora, text: base_cyr, kind: :syllable }
@@ -207,11 +203,11 @@ module Yanagi
         elsif seg[:kind] == :moraic_n
           # Find next non-empty rendered segment
           next_seg = rendered_segments[(idx + 1)..].find { |s| s[:text] && !s[:text].empty? }
-          if next_seg && starts_with_labial?(next_seg[:text])
-            final_parts << "м"
-          else
-            final_parts << "н"
-          end
+          final_parts << if next_seg && starts_with_labial?(next_seg[:text])
+                           "м"
+                         else
+                           "н"
+                         end
         else
           final_parts << seg[:text]
         end
@@ -240,6 +236,7 @@ module Yanagi
 
     def self.starts_with_labial?(text)
       return false if text.nil? || text.empty?
+
       # Labials: 'п', 'б'
       text.start_with?("п", "б")
     end

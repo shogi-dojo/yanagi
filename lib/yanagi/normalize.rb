@@ -19,7 +19,7 @@ module Yanagi
     def self.to_hiragana(str)
       str.to_s.chars.map do |ch|
         cp = ch.ord
-        (cp >= KATA_START && cp <= KATA_END) ? (cp - KATA_SHIFT).chr(Encoding::UTF_8) : ch
+        cp >= KATA_START && cp <= KATA_END ? (cp - KATA_SHIFT).chr(Encoding::UTF_8) : ch
       end.join
     end
   end

@@ -133,11 +133,11 @@ module Yanagi
       return nil unless s.match?(/\A[a-z'\- ̄]+\z/)
 
       # Long vowels: macron/circumflex always, doubled vowels in katakana.
-      if script == :katakana
-        s = s.gsub(/([aiueo])#{MARKER}/, '\1-').gsub(/([aiueo])\1/, '\1-')
-      else
-        s = s.gsub(/o#{MARKER}/, "ou").gsub(/([aiue])#{MARKER}/, '\1\1')
-      end
+      s = if script == :katakana
+            s.gsub(/([aiueo])#{MARKER}/o, '\1-').gsub(/([aiueo])\1/, '\1-')
+          else
+            s.gsub(/o#{MARKER}/o, "ou").gsub(/([aiue])#{MARKER}/o, '\1\1')
+          end
       return nil if s.include?(MARKER)
 
       s.gsub(/\s+/, " ")

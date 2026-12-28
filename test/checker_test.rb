@@ -147,7 +147,7 @@ class CheckerTest < Minitest::Test
   def test_memory_anchors_from_pairs
     pairs = Checker::MemoryAnchors.from_pairs([%w[すし 寿司]], origin: "jmdict")
     assert_equal [{ kana: "すし", kanji: "寿司", origin: "jmdict", weight: 1, cyrillic: "суші" }],
-                 pairs.lookup(Yanagi::Key.call("сусі"))
+      pairs.lookup(Yanagi::Key.call("сусі"))
   end
 
   def test_word_set_ignores_case_and_apostrophe_variants

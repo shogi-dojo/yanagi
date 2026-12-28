@@ -105,9 +105,7 @@ module Yanagi
       end
       paths = parser.parse!(@args)
 
-      if paths.empty?
-        paths = ["."]
-      end
+      paths = ["."] if paths.empty?
 
       findings = Yanagi.audit(paths, tier2: tier2, tier3: tier3)
 
@@ -135,7 +133,7 @@ module Yanagi
 
         findings.each do |f|
           loc = f.file ? "#{f.file}:#{f.line}:#{f.col}" : "line #{f.line}:#{f.col}"
-          puts "[Tier #{f.tier}] #{loc} - '#{f.token}' #{f.canonical ? "-> '#{f.canonical}'" : ""}"
+          puts "[Tier #{f.tier}] #{loc} - '#{f.token}' #{"-> '#{f.canonical}'" if f.canonical}"
           puts "        #{f.message}"
         end
       end
@@ -238,7 +236,7 @@ module Yanagi
                   end
         end
       end
-      pats << /оо/  # long vowels are never doubled (see transliteration.md 3.3)
+      pats << /оо/ # long vowels are never doubled (see transliteration.md 3.3)
       pats.uniq { |r| r.source }
     end
 
@@ -253,6 +251,7 @@ module Yanagi
       rows = []
       content.each_line do |line|
         next unless line.start_with?("|")
+
         parts = line.split("|").map(&:strip).reject(&:empty?)
         next if parts.empty? || parts[0].start_with?("-") || parts[0] =~ /Японське/i
 

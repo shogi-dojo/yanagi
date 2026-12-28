@@ -19,11 +19,11 @@ class GoldGlossaryTest < Minitest::Test
     "大動脈弁不完全閉鎖"
   ].freeze
 
-  CHINESE_TERMS_SKIP_LIST = [
-    "太湖",
-    "書経",
-    "神仙通鑑",
-    "呂祖全書"
+  CHINESE_TERMS_SKIP_LIST = %w[
+    太湖
+    書経
+    神仙通鑑
+    呂祖全書
   ].freeze
 
   FORBIDDEN_PATTERNS = [
@@ -48,8 +48,8 @@ class GoldGlossaryTest < Minitest::Test
   def test_no_pending_exceptions_remain
     pending = Yanagi::Rules.exceptions.select { |e| e[:status] == "pending" }
     assert_empty pending,
-                 "Pending defects must be corrected in the source data, not left in exceptions.yml: " \
-                 "#{pending.map { |e| e[:term] }.join(', ')}"
+      "Pending defects must be corrected in the source data, not left in exceptions.yml: " \
+      "#{pending.map { |e| e[:term] }.join(", ")}"
   end
 
   def test_glossary_inverse_well_formedness
@@ -59,6 +59,7 @@ class GoldGlossaryTest < Minitest::Test
     rows = []
     content.each_line do |line|
       next unless line.start_with?("|")
+
       parts = line.split("|").map(&:strip).reject(&:empty?)
       next if parts.empty? || parts[0].start_with?("-") || parts[0] == "Японське"
 
@@ -66,7 +67,7 @@ class GoldGlossaryTest < Minitest::Test
       col1 = parts[1]
       col2 = parts[2]
       if col0 =~ /^(.+?)\s*\((.+?)\)$/
-        rows << { kanji: $1.strip, reading: $2.strip, ukrainian: col1, note: col2 }
+        rows << { kanji: ::Regexp.last_match(1).strip, reading: ::Regexp.last_match(2).strip, ukrainian: col1, note: col2 }
       end
     end
 
@@ -84,9 +85,7 @@ class GoldGlossaryTest < Minitest::Test
 
       # Check forbidden patterns
       FORBIDDEN_PATTERNS.each do |pat|
-        if reading =~ pat
-          violations << { kanji: kanji, reading: reading, violation: "Forbidden pattern #{pat}" }
-        end
+        violations << { kanji: kanji, reading: reading, violation: "Forbidden pattern #{pat}" } if reading&.match?(pat)
       end
 
       # Check double oo (unless pending exception)

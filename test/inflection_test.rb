@@ -10,11 +10,11 @@ class InflectionTest < Minitest::Test
   end
 
   def test_splits_every_matching_ending
-    assert_includes split("Хіросіму"), ["Хіросім", "у"]
-    assert_includes split("Хіросімою"), ["Хіросім", "ою"]
-    assert_includes split("Хіросімою"), ["Хіросімо", "ю"]
-    assert_includes split("самураями"), ["самура", "ями"]
-    assert_includes split("ніхонові"), ["ніхон", "ові"]
+    assert_includes split("Хіросіму"), %w[Хіросім у]
+    assert_includes split("Хіросімою"), %w[Хіросім ою]
+    assert_includes split("Хіросімою"), %w[Хіросімо ю]
+    assert_includes split("самураями"), %w[самура ями]
+    assert_includes split("ніхонові"), %w[ніхон ові]
   end
 
   def test_longer_endings_are_tried_first
@@ -23,9 +23,9 @@ class InflectionTest < Minitest::Test
   end
 
   def test_splits_a_word_built_on_a_japanese_one
-    assert_includes split("сьогунат"), ["сьогун", "ат"]
-    assert_includes split("сьогунатом"), ["сьогун", "атом"]
-    assert_includes split("хіросімського"), ["хіросім", "ського"]
+    assert_includes split("сьогунат"), %w[сьогун ат]
+    assert_includes split("сьогунатом"), %w[сьогун атом]
+    assert_includes split("хіросімського"), %w[хіросім ського]
   end
 
   def test_keeps_a_minimum_stem
@@ -34,7 +34,7 @@ class InflectionTest < Minitest::Test
   end
 
   def test_bases
-    assert_equal ["хірошім", "хірошіма", "хірошімя", "хірошімй"], Yanagi::Inflection.bases("хірошім", "у")
+    assert_equal %w[хірошім хірошіма хірошімя хірошімй], Yanagi::Inflection.bases("хірошім", "у")
     assert_equal ["суші"], Yanagi::Inflection.bases("суші", "")
   end
 

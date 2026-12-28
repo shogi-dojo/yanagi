@@ -7,7 +7,7 @@ class MoraTest < Minitest::Test
     moras = Yanagi::Tokenizer.tokenize("かきく")
     assert_equal 3, moras.length
     assert_equal %w[か き く], moras.map(&:kana)
-    assert_equal [:syllable, :syllable, :syllable], moras.map(&:kind)
+    assert_equal %i[syllable syllable syllable], moras.map(&:kind)
   end
 
   def test_tokenize_yoon_digraphs
